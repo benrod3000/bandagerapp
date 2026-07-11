@@ -7,49 +7,45 @@ import { createRoot } from 'react-dom/client';
 
 export const Splash = () => {
   return (
-    <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
-      <img
-        className="object-contain w-1/2 max-w-[250px] mx-auto"
-        src="/snoo.png"
-        alt="Snoo"
-      />
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white">
-          Hey {context.username ?? 'user'} 👋
+    <div className="flex relative flex-col justify-center items-center min-h-screen gap-6 bg-[#0D0D0D] text-[#F5F5F0] px-4">
+      <div className="flex flex-col items-center gap-1">
+        <span className="font-mono text-xs tracking-[0.2em] text-[#F5F5F0]/50 uppercase">
+          Discography Catalog
+        </span>
+        <h1 className="text-4xl font-black uppercase tracking-tight text-center">
+          Bandager
         </h1>
-        <p className="text-base text-center text-gray-600 dark:text-gray-300">
-          Edit{' '}
-          <span className="bg-[#e5ebee] dark:bg-gray-700 px-1 py-0.5 rounded">
-            src/client/splash.tsx
-          </span>{' '}
-          to get started.
-        </p>
       </div>
-      <div className="flex items-center justify-center mt-5">
+
+      <p className="font-mono text-sm text-center text-[#F5F5F0]/60 max-w-xs">
+        Hey {context.username ?? 'there'} — official discographies, straight
+        from the source.
+      </p>
+
+      <button
+        className="px-6 py-3 font-black uppercase text-sm bg-[#FF4B1F] text-[#0D0D0D] border-[3px] border-black shadow-[5px_5px_0_#000] cursor-pointer active:shadow-none active:translate-x-[5px] active:translate-y-[5px] transition-transform"
+        onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
+      >
+        Tap to Start
+      </button>
+
+      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 font-mono text-[0.7em] uppercase tracking-wide text-[#F5F5F0]/40">
         <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-auto h-10 rounded-full cursor-pointer transition-colors px-4 hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
-        >
-          Tap to Start
-        </button>
-      </div>
-      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 text-[0.8em] text-gray-600 dark:text-gray-400">
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
+          className="cursor-pointer hover:text-[#F5F5F0] transition-colors"
           onClick={() => navigateTo('https://developers.reddit.com/docs')}
         >
           Docs
         </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
+        <span>|</span>
         <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
+          className="cursor-pointer hover:text-[#F5F5F0] transition-colors"
           onClick={() => navigateTo('https://www.reddit.com/r/Devvit')}
         >
           r/Devvit
         </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
+        <span>|</span>
         <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
+          className="cursor-pointer hover:text-[#F5F5F0] transition-colors"
           onClick={() => navigateTo('https://discord.com/invite/R7yu2wh9Qz')}
         >
           Discord
