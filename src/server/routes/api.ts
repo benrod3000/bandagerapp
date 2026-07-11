@@ -2,9 +2,11 @@ import { Hono } from 'hono';
 import { context, redis, reddit } from '@devvit/web/server';
 import type {
   DecrementResponse,
+  DiscographyResponse,
   IncrementResponse,
   InitResponse,
 } from '../../shared/api';
+import { getArtistForPost } from '../core/artist';
 
 type ErrorResponse = {
   status: 'error';
@@ -44,6 +46,40 @@ api.get('/init', async (c) => {
     let errorMessage = 'Unknown error during initialization';
     if (error instanceof Error) {
       errorMessage = `Initialization failed: ${error.message}`;
+    }
+    return c.json<ErrorResponse>(
+      { status: 'error', message: errorMessage },
+      400
+    );
+  }
+});
+
+api.get('/discography', async (c) => {
+  const { postId } = context;
+
+  if (!postId) {
+    console.error('API Discography Error: postId not found in devvit context');
+    return c.json<ErrorResponse>(
+      {
+        status: 'error',
+        message: 'postId is required but missing from context',
+      },
+      400
+    );
+  }
+
+  try {
+    const artist = await getArtistForPost(postId);
+    return c.json<DiscographyResponse>({
+      type: 'discography',
+      postId,
+      artist,
+    });
+  } catch (error) {
+    console.error(`API Discography Error for post ${postId}:`, error);
+    let errorMessage = 'Unknown error fetching discography';
+    if (error instanceof Error) {
+      errorMessage = `Discography fetch failed: ${error.message}`;
     }
     return c.json<ErrorResponse>(
       { status: 'error', message: errorMessage },
