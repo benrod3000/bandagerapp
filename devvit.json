@@ -1,6 +1,14 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "bandagerapp",
+  "permissions": {
+    "http": {
+      "enable": true,
+      "domains": ["musicbrainz.org"]
+    },
+    "redis": true,
+    "reddit": true
+  },
   "post": {
     "dir": "dist/client",
     "entrypoints": {

@@ -5,8 +5,11 @@ import type {
   DiscographyResponse,
   IncrementResponse,
   InitResponse,
+  MusicBrainzSearchResponse,
+  MusicBrainzSelectRequest,
 } from '../../shared/api';
-import { getArtistForPost } from '../core/artist';
+import { getArtistForPost, saveArtistForPost } from '../core/artist';
+import { getReleasesForArtist, searchArtists } from '../core/musicbrainz';
 
 type ErrorResponse = {
   status: 'error';
@@ -51,6 +54,68 @@ api.get('/init', async (c) => {
       { status: 'error', message: errorMessage },
       400
     );
+  }
+});
+
+api.get('/musicbrainz/search', async (c) => {
+  const query = c.req.query('q');
+  if (!query || query.trim().length === 0) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Query param "q" is required' },
+      400
+    );
+  }
+
+  try {
+    const candidates = await searchArtists(query);
+    return c.json<MusicBrainzSearchResponse>({
+      type: 'musicbrainz-search',
+      candidates,
+    });
+  } catch (error) {
+    console.error(`MusicBrainz search failed for "${query}":`, error);
+    let errorMessage = 'MusicBrainz search failed';
+    if (error instanceof Error) errorMessage = error.message;
+    return c.json<ErrorResponse>({ status: 'error', message: errorMessage }, 502);
+  }
+});
+
+api.post('/musicbrainz/select', async (c) => {
+  const { postId } = context;
+  if (!postId) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'postId is required' },
+      400
+    );
+  }
+
+  const body = await c.req.json<MusicBrainzSelectRequest>();
+  if (!body?.mbid || !body?.name) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Both "mbid" and "name" are required' },
+      400
+    );
+  }
+
+  try {
+    const releases = await getReleasesForArtist(body.mbid);
+    const artist = {
+      mbid: body.mbid,
+      name: body.name,
+      claimState: 'unclaimed' as const,
+      releases,
+    };
+    await saveArtistForPost(postId, artist);
+    return c.json<DiscographyResponse>({
+      type: 'discography',
+      postId,
+      artist,
+    });
+  } catch (error) {
+    console.error(`MusicBrainz select failed for mbid ${body.mbid}:`, error);
+    let errorMessage = 'Failed to fetch releases from MusicBrainz';
+    if (error instanceof Error) errorMessage = error.message;
+    return c.json<ErrorResponse>({ status: 'error', message: errorMessage }, 502);
   }
 });
 

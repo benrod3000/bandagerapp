@@ -40,3 +40,20 @@ export type DiscographyResponse = {
   postId: string;
   artist: ArtistRecord;
 };
+
+export type MbArtistCandidate = {
+  mbid: string;
+  name: string;
+  disambiguation?: string;
+  score: string;
+};
+
+export type MusicBrainzSearchResponse = {
+  type: 'musicbrainz-search';
+  candidates: MbArtistCandidate[];
+};
+
+export type MusicBrainzSelectRequest = {
+  mbid: string;
+  name: string;
+};
